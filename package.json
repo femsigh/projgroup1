@@ -4,11 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "data:build": "node scripts/build-graph-data.mjs",
+    "dev": "npm run data:build && vite",
+    "build": "npm run data:build && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "node --test tests/*.test.js"
+    "test": "npm run data:build && node --test tests/*.test.js"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
