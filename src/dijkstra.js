@@ -1,10 +1,9 @@
 // dijkstra's algorithm 
-
 import {MinHeap} from './minHeap.js';
 
 const defaultWeight = (edge) => edge.length;
  
-function asserNode(graph,id,role) {
+function assertNode(graph,id,role) {
     if(!graph.hasNode(id)) throw new Error(`unknown ${role} node: ${id}`);
 }
 
@@ -14,14 +13,14 @@ function checkWeight (w, edge){
 }
 
 //Target back to source
-export function reconstructionPath(prev, source, target) {
+export function reconstructPath(prev, source, target) {
     const nodes = [target];
     const edges = [];
     let cur = target;
     while (cur !== source) {
         const step = prev.get(cur);
         if(!step) return null;
-        edges.push(steps.edge);
+        edges.push(step.edge);
         cur= step.node;
         nodes.push(cur);
     }
@@ -40,14 +39,14 @@ function results(found, cost, path, stats){
 }
 
 //Dijkstra's algorithm wiht bin heap 
-
-export function dijkstra(graphs ,source,target,weightFn = defaultWeight){
-    asserNode(graph, source, 'source');
+export function dijkstra(graph ,source,target,weightFn = defaultWeight){
+    assertNode(graph, source, 'source');
     if(target != null) asserNode(graph, target,'target');
 
     const dist = new Map([[source, 0]]);
     const prev = new Map();
-    const settled = new MinHeap();
+    const settled = new Set();
+    const heap = new MinHeap();
     heap.push(0, source);
     const stats = { visited: 0, relaxations:0, heapPushes:1};
 
@@ -76,8 +75,14 @@ export function dijkstra(graphs ,source,target,weightFn = defaultWeight){
     }
     if(target == null) return{ dist, prev, stats};
     const found = settled.has(target);
-    return result(found,dist.get(target), found ?
-    reconstructionPath(prev, source, target): null, stats);
+    const path = found ? reconstructPath(prev, source, target): null; 
+    return {
+        found,
+        cost: found ? dist.get(target) : Infinity,
+        path: found ? path.nodes : [],
+        edges: found ? path.edges :[],
+         stats,
+        };
 }
 
 // O(V^2) Dijkstra with linear scan instead of heap
@@ -85,7 +90,7 @@ export function dijkstra(graphs ,source,target,weightFn = defaultWeight){
 
 export function dijkstraArray( graph, source, target, weightFn =defaultWeight){
     asserNode(graph, source,'source');
-    assertNode(graph, target, 'target');
+    asserNode(graph, target, 'target');
     const ids = [...graph.nodes.keys()];
     const dist = new Float64Array(n).fill(Infinity);
     const done = new Uint8Array(n);
@@ -118,6 +123,6 @@ export function dijkstraArray( graph, source, target, weightFn =defaultWeight){
             }
         }
         const found = done[t] ===1;
-        return results(found, dist[t], found ? reconstructionPath(prev, source, target): null, stats);
+        return results(found, dist[t], found ? reconstructPath(prev, source, target): null, stats);
     }
 }
