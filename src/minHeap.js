@@ -1,5 +1,5 @@
 //Binary min-heap
-export class Minheap {
+export class MinHeap {
     constructor() {
         this.keys = [];
         this.vals = [];
@@ -33,7 +33,7 @@ export class Minheap {
         const topKey = k[0], topVal = v[0];
         const lastKey = k.pop(), lastVal = v.pop();
         if(n>1) {
-            const m= n =1;
+            const m= n - 1;
             let i = 0;
             while (true) {
                 let c =2 * i + 1;
@@ -41,7 +41,7 @@ export class Minheap {
                 if(c +1 <m && k[c+1] <k[c]) c++;
                 if(k[c] >= lastKey) break;
                 k[i] = k[c];
-                v[i] = k[c];
+                v[i] = v[c];
                 i = c;
             }
             k[i] = lastKey;
