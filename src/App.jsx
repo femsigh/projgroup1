@@ -5,17 +5,18 @@ import campusGraph from './data/campus-graph.json'
 const CSUN = [34.2410, -118.5290]
 
 const nodesById = new Map(campusGraph.nodes.map((node) => [node.id, node]))
-const buildingConnections = campusGraph.edges
+const isDestination = (node) => node?.type === 'building' || node?.type === 'restaurant'
+const destinationConnections = campusGraph.edges
   .map((edge) => {
     const from = nodesById.get(edge.from)
     const to = nodesById.get(edge.to)
 
-    if (from?.type === 'building') {
-      return { building: from, walkway: to, edge }
+    if (isDestination(from)) {
+      return { destination: from, walkway: to, edge }
     }
 
-    if (to?.type === 'building') {
-      return { building: to, walkway: from, edge }
+    if (isDestination(to)) {
+      return { destination: to, walkway: from, edge }
     }
 
     return null
@@ -30,40 +31,48 @@ export default function App() {
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
 
-      {buildingConnections.map(({ building, walkway }) => (
+      {destinationConnections.map(({ destination, walkway }) => (
         <Polyline
-          key={`line-${building.id}-${walkway.id}`}
+          key={`line-${destination.id}-${walkway.id}`}
           positions={[
-            [building.lat, building.lng],
+            [destination.lat, destination.lng],
             [walkway.lat, walkway.lng],
           ]}
-          pathOptions={{ color: '#d22030', weight: 3, dashArray: '6 6' }}
+          pathOptions={{
+            color: destination.type === 'restaurant' ? '#d97706' : '#d22030',
+            weight: 3,
+            dashArray: '6 6',
+          }}
         />
       ))}
 
-      {buildingConnections.map(({ building, walkway, edge }) => (
+      {destinationConnections.map(({ destination, walkway, edge }) => (
         <CircleMarker
-          key={`walkway-${building.id}-${walkway.id}`}
+          key={`walkway-${destination.id}-${walkway.id}`}
           center={[walkway.lat, walkway.lng]}
           radius={5}
           pathOptions={{ color: '#005bbb', fillColor: '#005bbb', fillOpacity: 1 }}
         >
           <Popup>
             Pedestrian node {walkway.id}<br />
-            Connected to {building.name}<br />
+            Connected to {destination.name}<br />
             {edge.length} meters away
           </Popup>
         </CircleMarker>
       ))}
 
-      {buildingConnections.map(({ building, edge }) => (
+      {destinationConnections.map(({ destination, edge }) => (
         <CircleMarker
-          key={`building-${building.id}`}
-          center={[building.lat, building.lng]}
+          key={`destination-${destination.id}`}
+          center={[destination.lat, destination.lng]}
           radius={8}
-          pathOptions={{ color: '#8b0000', fillColor: '#d22030', fillOpacity: 1 }}
+          pathOptions={{
+            color: destination.type === 'restaurant' ? '#92400e' : '#8b0000',
+            fillColor: destination.type === 'restaurant' ? '#f59e0b' : '#d22030',
+            fillOpacity: 1,
+          }}
         >
-          <Popup>{building.name}<br />Access connection: {edge.length} meters</Popup>
+          <Popup>{destination.name}<br />Access connection: {edge.length} meters</Popup>
         </CircleMarker>
       ))}
     </MapContainer>
