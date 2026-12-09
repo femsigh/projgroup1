@@ -8,8 +8,10 @@ function assertNode(graph,id,role) {
 }
 
 function checkWeight (w, edge){
-    if(Number.isNaN(w)) throw new Error( ` Edge ${edge.id} produced NaN weight`);
-    if(w<0) throw new Error(`Dijkstra requirews non neg weights: edge ${edge.id} = ${w}`);
+    const edgeId = edge.id ?? `${edge.from} -> ${edge.to}`;
+    if(w === Infinity) return;
+    if(!Number.isFinite(w)) throw new Error(`Edge ${edgeId} produced an invalid weight`);
+    if(w<0) throw new Error(`Dijkstra requires non-negative weights: edge ${edgeId} = ${w}`);
 }
 
 //Target back to source
@@ -41,7 +43,7 @@ function results(found, cost, path, stats){
 //Dijkstra's algorithm wiht bin heap 
 export function dijkstra(graph ,source,target,weightFn = defaultWeight){
     assertNode(graph, source, 'source');
-    if(target != null) asserNode(graph, target,'target');
+    if(target != null) assertNode(graph, target,'target');
 
     const dist = new Map([[source, 0]]);
     const prev = new Map();
@@ -89,40 +91,42 @@ export function dijkstra(graph ,source,target,weightFn = defaultWeight){
 // to compare runtime
 
 export function dijkstraArray( graph, source, target, weightFn =defaultWeight){
-    asserNode(graph, source,'source');
-    asserNode(graph, target, 'target');
+    assertNode(graph, source,'source');
+    assertNode(graph, target, 'target');
     const ids = [...graph.nodes.keys()];
+    const n = ids.length;
+    const index = new Map(ids.map((id, i) => [id, i]));
     const dist = new Float64Array(n).fill(Infinity);
     const done = new Uint8Array(n);
     const prev = new Map();
-    dis[indexedDB.get(source)] = 0;
+    dist[index.get(source)] = 0;
     const stats = {visited:0, relaxations: 0, heapPushes: 0};
-    const t = indexedDB.get(target);
+    const t = index.get(target);
 
-    for(let iter=0; iter < n; inter++){
+    for(let iter=0; iter < n; iter++){
         let u=-1, best = Infinity;
         for (let i =0; i<n;i++){
             if(!done[i] && dist[i] <best) {
                 best = dist[i]; u = i;
             }
-            if(u === -1) break;
-            done[u] = 1;
-            stats.visited++;
-            if(u=== t) break;
-            for (const {to, edge} of graph.neighbors(ids[u])){
-                const v = index.get(to);
-                if(done[v]) continue;
-                const w =weightFn(edge,ids[u],to);
-                if(w === Infinity) continue;
-                checkWeight(w,edge);
-                stats.relaxations++;
-                if(best + w <dist[v]){
-                    dist[v] = best + w;
-                    prev.set(to, {node: ids[u], edge });
-                }
+        }
+        if(u === -1) break;
+        done[u] = 1;
+        stats.visited++;
+        if(u=== t) break;
+        for (const {to, edge} of graph.neighbors(ids[u])){
+            const v = index.get(to);
+            if(done[v]) continue;
+            const w =weightFn(edge,ids[u],to);
+            if(w === Infinity) continue;
+            checkWeight(w,edge);
+            stats.relaxations++;
+            if(best + w <dist[v]){
+                dist[v] = best + w;
+                prev.set(to, {node: ids[u], edge });
             }
         }
-        const found = done[t] ===1;
-        return results(found, dist[t], found ? reconstructPath(prev, source, target): null, stats);
     }
+    const found = done[t] ===1;
+    return results(found, dist[t], found ? reconstructPath(prev, source, target): null, stats);
 }
