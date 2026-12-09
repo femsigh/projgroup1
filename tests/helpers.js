@@ -14,13 +14,13 @@ export function graphFrom(edgeList, extraNodes = []){
 //mulberry32: is a rand num. generator you can repeat.
 //starts from a "seed" num. and the same seed produces the same sequence of numbers between 0 and 1.
 export function mulberry32(seed){
-    let a = seed>>>0;
+    let a = seed >>> 0;
     return () => {
         a = (a + 0x6d2b79f5) >>> 0;
         let t = a;
         t = Math.imul(t ^ (t>>> 15), t |1);
-        t^= t + Math.imul(t ^ (t>>>7),t |61);
-        return ((t^(t>>> 14))>>0)/ 4294967295;
+        t^= t + Math.imul(t ^ (t >>>7 ), t |61);
+        return ((t^(t>>> 14))>>>0) / 4294967295;
     };
 }
 //Edge types to pick from at random
@@ -41,7 +41,7 @@ export function randomGraphData(V,E, seed){
             to: `n${b}`,
             length:rand() <0.05 ?0 : Math.round(rand()*1000) / 10,
             type: TYPES[Math.floor(rand() * TYPES.length)],
-            slopePct: rand()<0.2? Math.roundd(rand() *120)/10:0,
+            slopePct: rand()<0.2? Math.round(rand() *120)/10:0,
             nearDining: rand()<0.1,
          });  
     }
