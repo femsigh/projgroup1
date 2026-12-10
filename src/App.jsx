@@ -1,7 +1,7 @@
 import { CircleMarker, MapContainer, Polyline, Popup, TileLayer } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import campusGraph from './data/campus-graph.json'
-
+import DiningRouteControl from './DiningRouteControl.jsx'
 const CSUN = [34.2410, -118.5290]
 
 const nodesById = new Map(campusGraph.nodes.map((node) => [node.id, node]))
@@ -75,6 +75,7 @@ export default function App() {
           <Popup>{destination.name}<br />Access connection: {edge.length} meters</Popup>
         </CircleMarker>
       ))}
+            <DiningRouteControl />
     </MapContainer>
   )
 }
