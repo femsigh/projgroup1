@@ -13,6 +13,7 @@ const OUT = opt('--out', 'src/data/campus-graph.json')
 // Campus boundary, measured from the street edges in the export, plus a small margin.
 const BBOX = args.includes('--all') ? null : { south: 34.2350, north: 34.2510, west: -118.5366, east: -118.5225 }
 const MAX_SNAP_M = 150
+const DEFAULT_CONGESTION = { sidewalk: 0.3, walkway: 0.4, path: 0.2, indoor: 0.3, stairs: 0.4 }//Base crowd level (0 to 1) by path type, until real pedestrian counts replace it
  
 //CSV parsing (handles quoted fields such as "['steps', 'footway']")
 function parseCSV(text) {
@@ -85,8 +86,9 @@ for (const r of rawEdges) {
   const key = u < v ? `${u}|${v}` : `${v}|${u}`
   const prev = best.get(key)
   if (!prev || length < prev.length) {
-    const e = { from: u, to: v, type: edgeType(r.highway), length: Math.round(length * 10) / 10 }
-    const name = listVal(r.name)[0]
+  const type = edgeType(r.highway)
+  const e = { from: u, to: v, type, length: Math.round(length * 10) / 10, congestion: DEFAULT_CONGESTION[type] } 
+  const name = listVal(r.name)[0]
     if (name) e.name = name
     best.set(key, e)
   }
@@ -151,7 +153,8 @@ if (existsSync(PLACES)) {
     }
     if (d > MAX_SNAP_M) { tooFar.push(pl.name); continue }
     nodes.push({ ...pl })
-    edges.push({ from: pl.id, to: near.id, type: 'walkway', length: Math.round(d * 10) / 10, name: `${pl.name} entrance` })
+    edges.push({ from: pl.id, to: near.id, type: 'walkway', length: Math.round(d * 10) / 10,
+      congestion: DEFAULT_CONGESTION.walkway, nearDining: pl.type === 'restaurant', name: `${pl.name} entrance` })
     placed++
   }
 }
