@@ -1,3 +1,4 @@
+// Build routes with Dijkstra's algorithm and return map-ready route details.
 import campusGraphData from './data/campus-graph.json' with {type: 'json'};
 import {dijkstra} from './dijkstra.js';
 import {Graph} from './graphAdapter.js';
