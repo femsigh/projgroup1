@@ -4,6 +4,7 @@ import campusGraph from './data/campus-graph.json'
 import DiningRouteControl from './DiningRouteControl.jsx'
 const CSUN = [34.2410, -118.5290]
 
+// Store campus nodes by ID so each edge can quickly find its connected nodes.
 const nodesById = new Map(campusGraph.nodes.map((node) => [node.id, node]))
 const isDestination = (node) => node?.type === 'building' || node?.type === 'restaurant'
 const destinationConnections = campusGraph.edges
