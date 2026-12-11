@@ -1,3 +1,4 @@
+//Define the distance, congestion, stair, and slope rules used by each route profile.
 //distance,accessibility and congestion are represented in oned edgeweight
 //w(e) = length(e) x(1 + alpha x C(e,t)) x A(e, profile)
 //length(e) is in meters bc OSMNX measures each segments in meter
