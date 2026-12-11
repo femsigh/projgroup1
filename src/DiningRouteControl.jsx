@@ -6,6 +6,7 @@ import campusGraph from './data/campus-graph.json'
 import { findRoute } from './routing.js'
 
 // Buildings are starting vertices. Restaurants are destination vertices.
+// Buildings are sorted alphabetically to make the starting-point list easier to use.
 const buildings = campusGraph.nodes
   .filter(node => node.type === 'building')
   .sort((a, b) => a.name.localeCompare(b.name))
