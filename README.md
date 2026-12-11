@@ -76,7 +76,7 @@ If you are developing a production application, we recommend using TypeScript wi
 | Command | Purpose |
 | --- | --- |
 | `npm run dev` | Start the Vite development server. |
-| `npm test` | Run automated checks for shortest paths, unreachable destinations, stair restrictions, zero-distance trips, and agreement between heap and array Dijkstra. |
+| `npm test` | Run automated checks for shortest paths, unknown and unreachable nodes, distance and walking-time calculations, stair avoidance and wheelchair routing, zero-distance trips, and agreement between heap and array Dijkstra. |
 | `npm run bench` | Compare heap and array Dijkstra on synthetic grids and the campus graph. Results are written to `bench/results.json`. Timings measure individual routing queries. |
 | `npm run build` | Create the production build in `dist/`. |
 | `npm run preview` | Serve the production build locally after running `npm run build`. |
